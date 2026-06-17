@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>KS3 Year 8 Science — Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"] {
+  --bg:#140e0c;--bg2:#1c1411;--bg3:#261c17;--border:#3a2a22;--border2:#4a352a;
+  --text:#f5ece4;--muted:#a08870;--muted2:#705d4a;
+  --accent:#ff8a3d;--accent-bg:rgba(255,138,61,.12);
+  --green:#34c97e;--green-bg:rgba(52,201,126,.10);
+  --amber:#ffb238;--amber-bg:rgba(255,178,56,.12);
+  --purple:#ff6b6b;--purple-bg:rgba(255,107,107,.10);
+  --red:#f06060;
+  --card-q:linear-gradient(160deg,#241a14 0%,#180f0a 100%);
+  --card-a:linear-gradient(160deg,#1f1a0e 0%,#15110a 100%);
+  --shadow:0 4px 24px rgba(0,0,0,.55);
+}
+[data-theme="light"] {
+  --bg:#fcf6f0;--bg2:#ffffff;--bg3:#fbeee2;--border:#ecddcc;--border2:#dcc4a8;
+  --text:#2e1e14;--muted:#9c7d5e;--muted2:#bda186;
+  --accent:#e8650a;--accent-bg:rgba(232,101,10,.08);
+  --green:#1faa65;--green-bg:rgba(31,170,101,.08);
+  --amber:#c97a00;--amber-bg:rgba(201,122,0,.08);
+  --purple:#d9534f;--purple-bg:rgba(217,83,79,.08);
+  --red:#d94040;
+  --card-q:linear-gradient(160deg,#fff3e8 0%,#fce8d8 100%);
+  --card-a:linear-gradient(160deg,#fff8ec 0%,#fbedd9 100%);
+  --shadow:0 2px 12px rgba(0,0,0,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  transition:background .25s,color .25s;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ── Header ── */
+header{
+  position:-webkit-sticky;position:sticky;top:0;z-index:200;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:10px;height:58px;
+  -webkit-backdrop-filter:none;
+}
+.logo{font-family:'Instrument Serif',serif;font-size:1.1rem;color:var(--text);white-space:nowrap;flex-shrink:0}
+.logo span{color:var(--accent)}
+.header-sep{width:1px;height:24px;background:var(--border);flex-shrink:0}
+#gp-wrap{flex:1;min-width:0;max-width:200px;display:flex;flex-direction:column;gap:4px}
+#gp-bg{height:5px;border-radius:3px;background:var(--bg3);overflow:hidden}
+#gp-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--amber));transition:width .4s;width:0%}
+#gp-text{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;border-radius:8px;
+  font-family:'Syne',sans-serif;font-size:.75rem;font-weight:500;padding:6px 14px;
+  transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:6px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.hbtn:hover{border-color:var(--accent);color:var(--text)}
+.hbtn:active{border-color:var(--accent);color:var(--text);opacity:.8}
+#theme-btn{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;-webkit-appearance:none;appearance:none;touch-action:manipulation;}
+
+/* ── Selection panel ── */
+#sel-panel{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;overflow-x:hidden;
+}
+.sel-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.sel-label{font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-right:2px}
+.sel-btn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;border-radius:7px;
+  font-family:'Syne',sans-serif;font-size:.72rem;font-weight:500;
+  padding:10px 12px;min-height:38px;
+  transition:background .15s,border-color .15s,color .15s;white-space:nowrap;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.sel-btn:active{opacity:.75}
+.sel-btn.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.sel-btn.bio.active{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.sel-btn.chem.active{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.sel-btn.phys.active{background:var(--purple-bg);border-color:var(--purple);color:var(--purple)}
+#shuffle-btn{
+  background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);cursor:pointer;border-radius:8px;
+  font-family:'Syne',sans-serif;font-size:.75rem;font-weight:600;
+  padding:10px 16px;min-height:38px;transition:all .15s;display:flex;align-items:center;gap:6px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#shuffle-btn:active{background:var(--accent);color:#fff}
+
+/* ── Subject colour tags ── */
+.subject-tag{font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+.subject-tag.bio{color:var(--green);background:var(--green-bg);border:1px solid rgba(52,201,126,.25)}
+.subject-tag.chem{color:var(--amber);background:var(--amber-bg);border:1px solid rgba(255,178,56,.25)}
+.subject-tag.phys{color:var(--purple);background:var(--purple-bg);border:1px solid rgba(255,107,107,.25)}
+
+/* ── Cards area ── */
+#cards-area{
+  flex:1;padding:20px max(16px,env(safe-area-inset-right)) 90px max(16px,env(safe-area-inset-left));
+  max-width:1200px;width:100%;margin:0 auto;
+}
+.ch-section{margin-bottom:40px}
+.ch-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.ch-num-tag{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:500;color:var(--accent);background:var(--accent-bg);border:1px solid rgba(255,138,61,.25);padding:3px 8px;border-radius:5px;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+.ch-title{font-family:'Instrument Serif',serif;font-size:1.15rem;color:var(--text);letter-spacing:-.01em;flex:1;min-width:0}
+.ch-stats{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-align:right;white-space:nowrap;flex-shrink:0;}
+.ch-prog{width:60px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:4px}
+.ch-prog-fill{height:100%;border-radius:2px;background:var(--accent);transition:width .4s}
+
+/* ── Cards grid ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+
+.card-wrap{
+  perspective:1000px;-webkit-perspective:1000px;
+  height:195px;cursor:pointer;touch-action:manipulation;
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+.card-wrap.tall{height:240px}
+.card-inner{
+  width:100%;height:100%;position:relative;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;
+  transition:-webkit-transform .5s cubic-bezier(.4,0,.2,1);transition:transform .5s cubic-bezier(.4,0,.2,1);
+  -webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform;
+}
+@media(hover:hover){
+  .card-wrap:hover .card-inner:not(.flipped){-webkit-transform:translateY(-2px);transform:translateY(-2px);}
+}
+.card-inner.flipped{-webkit-transform:rotateY(180deg);transform:rotateY(180deg);}
+.card-face{
+  position:absolute;inset:0;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;
+  border:1px solid var(--border);box-shadow:var(--shadow);
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+.cf-front{background:var(--card-q)}
+.cf-back{
+  background:var(--card-a);border-color:rgba(255,138,61,.25);
+  -webkit-transform:rotateY(180deg) translateZ(0);transform:rotateY(180deg) translateZ(0);
+}
+.card-wrap.is-learned .cf-front{border-color:rgba(255,138,61,.4)}
+.card-topic-tag{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;flex-shrink:0}
+.card-q-text{font-family:'Instrument Serif',serif;font-size:1rem;line-height:1.5;color:var(--text);flex:1;overflow:hidden}
+.card-back-label{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;opacity:.85;flex-shrink:0}
+.card-a-text{font-family:'Instrument Serif',serif;font-size:.97rem;line-height:1.45;color:#ffb27a;flex:1;display:flex;align-items:center;overflow:hidden}
+[data-theme="light"] .card-a-text{color:#a8470c}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-shrink:0}
+.card-hint{font-size:.58rem;color:var(--muted2);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.learned-btn{
+  width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border2);background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;
+  transition:background .18s,border-color .18s,color .18s;flex-shrink:0;color:var(--muted2);
+  margin:-9px -9px -9px 0;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.learned-btn:active{border-color:var(--accent);color:var(--accent);opacity:.7}
+.learned-btn.is-learned{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 3px var(--accent-bg);}
+
+/* ── Empty state ── */
+#empty-msg{display:none;text-align:center;padding:60px 20px}
+#empty-msg h2{font-family:'Instrument Serif',serif;font-size:1.6rem;color:var(--muted);margin-bottom:8px}
+#empty-msg p{font-size:.85rem;color:var(--muted2)}
+
+/* ── Summary bar ── */
+#sum-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:150;
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.sum-item{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.sum-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sum-dot.blue{background:var(--accent)}.sum-dot.green{background:var(--green)}
+#reset-btn{
+  margin-left:auto;background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:7px;font-family:'Syne',sans-serif;font-size:.7rem;font-weight:500;
+  padding:8px 12px;min-height:36px;transition:all .15s;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#reset-btn:active{border-color:var(--red);color:var(--red)}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+@media(max-width:400px){
+  .logo{font-size:.95rem}
+  #gp-wrap{max-width:130px}
+  .ch-title{font-size:1rem}
+  .card-q-text{font-size:.92rem}
+  .card-a-text{font-size:.88rem}
+}
+@media(max-width:600px){
+  .cards-grid{grid-template-columns:1fr}
+  .sel-group{width:100%}
+  #shuffle-btn{width:100%;justify-content:center}
+  .ch-header{flex-wrap:wrap}
+  .ch-stats{width:100%;text-align:left;display:flex;align-items:center;gap:8px}
+  .ch-prog{width:80px;margin-top:0}
+  .card-wrap{height:210px}
+  .card-wrap.tall{height:260px}
+}
+@media(min-width:601px) and (max-width:900px){
+  .cards-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-height:500px) and (max-width:900px){
+  .card-wrap{height:180px}
+  .card-wrap.tall{height:210px}
+  header{height:48px}
+  #cards-area{padding-top:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">KS3 Year 8 <span>Flashcards</span></div>
+  <div class="header-sep"></div>
+  <div id="gp-wrap">
+    <div id="gp-bg"><div id="gp-bar"></div></div>
+    <div id="gp-text">0 of 0 learned</div>
+  </div>
+  <button class="hbtn" id="theme-btn" title="Toggle dark/light mode">🌙</button>
+</header>
+
+<div id="sel-panel">
+  <div class="sel-group">
+    <span class="sel-label">Subject</span>
+    <button class="sel-btn bio" data-action="bio">🧬 Biology</button>
+    <button class="sel-btn chem" data-action="chem">⚗️ Chemistry</button>
+    <button class="sel-btn phys" data-action="phys">⚡ Physics</button>
+    <button class="sel-btn" data-action="all">All Topics</button>
+  </div>
+  <div class="sel-group" id="ch-toggles">
+    <span class="sel-label">Topics</span>
+  </div>
+  <button id="shuffle-btn">⇄ Shuffle Order</button>
+</div>
+
+<div id="cards-area">
+  <div id="empty-msg">
+    <h2>Select a topic above ↑</h2>
+    <p>Choose Biology, Chemistry, Physics, All Topics, or pick individual topics.</p>
+  </div>
+  <div id="ch-container"></div>
+</div>
+
+<div id="sum-bar">
+  <div class="sum-item"><div class="sum-dot blue"></div><span id="sum-shown">0 cards shown</span></div>
+  <div class="sum-item"><div class="sum-dot green"></div><span id="sum-learned">0 learned</span></div>
+  <button id="reset-btn">↺ Reset visible</button>
+</div>
+
+<script>
+/* ═══════════════════════════ DATA ═══════════════════════════ */
+const CHAPTERS=[
+
+/* ── BIOLOGY ── */
+{id:"nutrients",num:"Bio 1",subject:"bio",title:"Nutrients & Diet",cards:[
+{t:"Nutrients",q:"Which two nutrients are good sources of energy?",a:"Carbohydrates, lipids"},
+{t:"Nutrients",q:"Which nutrient is needed for growth and repair of tissues?",a:"Protein"},
+{t:"Nutrients",q:"What type of diet has all the nutrients needed in the right amounts?",a:"A balanced diet"},
+{t:"Nutrients",q:"Iron, calcium and zinc are examples of which nutrient?",a:"Minerals"},
+{t:"Nutrients",q:"Wholemeal bread, fruit, vegetables and brown rice are good sources of what?",a:"Fibre"},
+{t:"Food tests",q:"What is the food test for starch, and what colour does it change to?",a:"Iodine solution turns from orange/brown to black/blue-black"},
+{t:"Food tests",q:"What is the food test for simple sugar, and what colour does it change to?",a:"Benedict's solution turns from blue to green/orange/red when heated"},
+{t:"Food tests",q:"What is the food test for lipid, and what colour does it change to?",a:"Add ethanol then water — a cloudy white emulsion forms"},
+{t:"Food tests",q:"What is the food test for protein, and what colour does it change to?",a:"Biuret solution turns from blue to purple/lilac"},
+{t:"Food tests",q:"Why is it difficult to test some foods for nutrients?",a:"They may not be soluble, or colour changes are hard to see"},
+{t:"Unhealthy diet",q:"What is your diet?",a:"The food and drink you regularly consume"},
+{t:"Unhealthy diet",q:"What is a healthy diet?",a:"A diet that contains the correct amount of different nutrients and energy"},
+{t:"Unhealthy diet",q:"What is obesity?",a:"When people are very overweight"},
+{t:"Unhealthy diet",q:"What causes obesity?",a:"Eating too much high-energy food and not exercising enough"},
+{t:"Unhealthy diet",q:"What is the risk from obesity?",a:"Cardiovascular/heart disease and type 2 diabetes"},
+{t:"Unhealthy diet",q:"What is cardiovascular disease?",a:"Fat building up in the arteries"},
+{t:"Unhealthy diet",q:"What is type 2 diabetes?",a:"A disease where the body cannot control blood sugar levels properly"},
+]},
+
+{id:"digestion",num:"Bio 2",subject:"bio",title:"Digestion",cards:[
+{t:"Digestive system",q:"Which part of the digestive system absorbs small, soluble molecules?",a:"Small intestine"},
+{t:"Digestive system",q:"What does digestion mean?",a:"Breaking down large, insoluble molecules into small, soluble ones"},
+{t:"Digestive system",q:"Which part of the digestive system contains hydrochloric acid?",a:"Stomach"},
+{t:"Digestive system",q:"Which part of the digestive system absorbs water?",a:"Large intestine"},
+{t:"Digestive system",q:"The small intestine contains many v…… to increase its surface area.",a:"Villi"},
+{t:"Bacteria & enzymes",q:"Name an example of a food that can contain beneficial bacteria.",a:"Yoghurt"},
+{t:"Bacteria & enzymes",q:"Enzymes are biological catalysts that …… up reactions in the body.",a:"Speed"},
+{t:"Bacteria & enzymes",q:"Carbohydrase enzymes break down large carbohydrates into ……",a:"Simple sugars"},
+{t:"Bacteria & enzymes",q:"Protease enzymes break down proteins into …… acids.",a:"Amino"},
+{t:"Bacteria & enzymes",q:"Lipase enzymes break down lipids into …… acids and …….",a:"Fatty acids and glycerol"},
+]},
+
+{id:"drugs",num:"Bio 3",subject:"bio",title:"Drugs & Lifestyle",cards:[
+{t:"Drugs",q:"What are the two groups of drugs?",a:"Medicinal and recreational"},
+{t:"Drugs",q:"Name a legal recreational drug.",a:"Caffeine, alcohol, nicotine or tobacco"},
+{t:"Drugs",q:"Which word describes when people feel the need to keep taking a drug?",a:"Addiction"},
+{t:"Drugs",q:"What term describes the symptoms people get when they try to stop taking a drug?",a:"Withdrawal symptoms"},
+{t:"Drugs",q:"What is a prescription?",a:"An order for a drug, written by a doctor"},
+{t:"Alcohol",q:"What is the chemical name for alcohol?",a:"A compound called ethanol"},
+{t:"Alcohol",q:"How can alcohol affect a foetus?",a:"Fetal alcohol syndrome (FAS), and damage to the immune system"},
+{t:"Alcohol",q:"What is the recommended alcohol intake for pregnant women?",a:"None at all"},
+{t:"Alcohol",q:"Drugs like alcohol are called d…… because they slow down body reactions.",a:"Depressants"},
+{t:"Alcohol",q:"Which two organs are particularly affected by alcohol?",a:"Brain and liver"},
+{t:"Smoking",q:"What three chemicals are found in tobacco smoke?",a:"Nicotine, tar and carbon monoxide"},
+{t:"Smoking",q:"What does nicotine do to the body?",a:"It is addictive and can increase heart rate"},
+{t:"Smoking",q:"What does tar do to the body?",a:"It can cause cancer and stops cilia working, leading to infections"},
+{t:"Smoking",q:"What is the name for the cells that move mucus along the airways?",a:"Ciliated cells"},
+{t:"Smoking",q:"Drugs like nicotine that speed up the nervous system are known as s……",a:"Stimulants"},
+{t:"Smoking",q:"What does carbon monoxide do to the body?",a:"It reduces the amount of oxygen the blood can carry"},
+]},
+
+{id:"photosynthesis",num:"Bio 4",subject:"bio",title:"Photosynthesis & Leaves",cards:[
+{t:"Photosynthesis",q:"What is photosynthesis?",a:"A reaction in which plants use light energy to convert carbon dioxide and water into glucose and oxygen"},
+{t:"Photosynthesis",q:"What is the word equation for photosynthesis?",a:"Carbon dioxide + water → glucose + oxygen"},
+{t:"Photosynthesis",q:"What is the symbol equation for photosynthesis?",a:"6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"},
+{t:"Photosynthesis",q:"What is the chemical formula for glucose?",a:"C₆H₁₂O₆"},
+{t:"Photosynthesis",q:"What gas is taken in by the plant during photosynthesis?",a:"Carbon dioxide"},
+{t:"Photosynthesis",q:"What gas is produced by the plant during photosynthesis?",a:"Oxygen"},
+{t:"Photosynthesis",q:"What are chloroplasts?",a:"Organelles in a plant cell that contain chlorophyll"},
+{t:"Photosynthesis",q:"What is the role of the chloroplast in a leaf cell?",a:"Photosynthesis / making glucose"},
+{t:"Photosynthesis",q:"What is chlorophyll?",a:"A green pigment found inside chloroplasts"},
+{t:"Photosynthesis",q:"What is the role of chlorophyll?",a:"To absorb the light energy needed for photosynthesis"},
+{t:"Photosynthesis",q:"Why are leaves green?",a:"Because they contain chlorophyll, which is a green pigment"},
+{t:"Photosynthesis",q:"Where does the energy for photosynthesis come from?",a:"The Sun (light energy)"},
+{t:"Photosynthesis",q:"Where does the water for photosynthesis come from?",a:"Absorbed by the roots from the soil"},
+{t:"Leaves",q:"Where does the carbon dioxide for photosynthesis come from?",a:"The air"},
+{t:"Leaves",q:"What are the 5 main layers of a leaf?",a:"Waxy cuticle, upper epidermis, palisade layer, spongy mesophyll and lower epidermis"},
+{t:"Leaves",q:"What is the waxy cuticle layer?",a:"The waterproof top layer of the leaf"},
+{t:"Leaves",q:"What is the role of the waxy cuticle layer?",a:"To prevent water evaporating from the top of the leaf"},
+{t:"Leaves",q:"What is the upper epidermis layer?",a:"A transparent layer of cells below the waxy cuticle"},
+{t:"Leaves",q:"What is the function of the upper epidermis layer?",a:"Allows light to pass through"},
+{t:"Leaves",q:"What is the palisade layer?",a:"A layer of plant cells below the upper epidermis"},
+{t:"Leaves",q:"What is the key structural feature of the palisade layer?",a:"The cells contain many chloroplasts"},
+{t:"Leaves",q:"What is the function of the palisade layer?",a:"To carry out photosynthesis"},
+{t:"Leaves",q:"Why are there lots of chloroplasts in the cells of the palisade layer?",a:"It is where most of the sunlight reaches"},
+{t:"Leaves",q:"What is the structure of the spongy mesophyll layer?",a:"Plant cells with air spaces between them"},
+{t:"Leaves",q:"What is the function of the spongy mesophyll layer?",a:"Allows gases to diffuse through the leaf"},
+{t:"Leaves",q:"What is the lower epidermis layer?",a:"A layer of cells at the bottom of the leaf"},
+{t:"Leaves",q:"What is the key structural feature of the lower epidermis layer?",a:"It contains tiny holes called stomata"},
+{t:"Leaves",q:"What is the function of the lower epidermis layer?",a:"Allows gases to diffuse in and out of the leaf"},
+{t:"Leaves",q:"What are stomata?",a:"Small pores on the underside of a leaf"},
+{t:"Leaves",q:"What are guard cells?",a:"Cells found on either side of a stoma"},
+{t:"Leaves",q:"What is the function of guard cells?",a:"To open and close the stomata, controlling which gases enter and leave the plant"},
+{t:"Leaves",q:"Why are leaves thin?",a:"So gases do not need to diffuse far to reach the cells inside"},
+{t:"Leaves",q:"Why do many leaves have a large surface area?",a:"More space to absorb sunlight"},
+{t:"Leaves",q:"What is a leaf vein?",a:"A channel running through a leaf"},
+{t:"Leaves",q:"What is the function of a leaf vein?",a:"Allows water and glucose to move through the leaf"},
+{t:"Leaves",q:"Why are there fewer chloroplasts in cells on the underside of a leaf?",a:"Because that side doesn't face the Sun"},
+{t:"Plant minerals",q:"Why are there no chloroplasts inside plant root cells?",a:"There is no sunlight in the soil"},
+{t:"Plant minerals",q:"What are nitrates needed by plants for?",a:"Healthy growth / making proteins and amino acids"},
+{t:"Plant minerals",q:"Which part of the plant particularly needs phosphorus?",a:"Roots"},
+{t:"Plant minerals",q:"Magnesium is needed to make what in the leaves?",a:"Chlorophyll"},
+{t:"Plant minerals",q:"What substance can be added to soil to replace missing minerals?",a:"Fertiliser"},
+{t:"Chemosynthesis",q:"Which type of organisms use chemosynthesis to make glucose?",a:"Bacteria (chemosynthetic bacteria)"},
+{t:"Chemosynthesis",q:"Glucose is what type of chemical?",a:"A sugar / carbohydrate"},
+{t:"Chemosynthesis",q:"Sulfur bacteria often live under the sea near volcanic …….",a:"Vents"},
+{t:"Chemosynthesis",q:"Nitrogen-fixing bacteria live in the soil and in plant ………………",a:"Roots"},
+{t:"Chemosynthesis",q:"If two different species live together and both benefit, what is this known as?",a:"Mutualism"},
+]},
+
+{id:"respiration",num:"Bio 5",subject:"bio",title:"Respiration",cards:[
+{t:"Aerobic respiration",q:"What are the two types of respiration that take place in living things?",a:"Aerobic and anaerobic respiration"},
+{t:"Aerobic respiration",q:"What does the word \u201Caerobic\u201D mean?",a:"With oxygen"},
+{t:"Aerobic respiration",q:"What is the word equation for aerobic respiration?",a:"Glucose + oxygen → carbon dioxide + water"},
+{t:"Aerobic respiration",q:"What is the symbol equation for aerobic respiration?",a:"C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O"},
+{t:"Aerobic respiration",q:"Where does respiration take place in a cell?",a:"The mitochondria"},
+{t:"Aerobic respiration",q:"How does glucose get into the body?",a:"From eating carbohydrates, which are digested into glucose"},
+{t:"Anaerobic respiration",q:"How does glucose get from the gut into cells around the body?",a:"Transported in the blood"},
+{t:"Anaerobic respiration",q:"What does the word \u201Canaerobic\u201D mean?",a:"Without oxygen"},
+{t:"Anaerobic respiration",q:"What is the word equation for anaerobic respiration (in animal cells)?",a:"Glucose → lactic acid"},
+{t:"Anaerobic respiration",q:"What is lactic acid?",a:"An acid that builds up in muscles and causes cramps/fatigue"},
+{t:"Anaerobic respiration",q:"How is lactic acid removed from the body?",a:"It reacts with oxygen and is converted into carbon dioxide and water"},
+]},
+
+{id:"ecosystems",num:"Bio 6",subject:"bio",title:"Food Chains & Ecosystems",cards:[
+{t:"Food chains and webs",q:"What is oxygen debt?",a:"A temporary shortage of oxygen in the body after exercise"},
+{t:"Food chains and webs",q:"What is a food chain?",a:"A diagram showing what an organism eats and how energy is transferred between organisms"},
+{t:"Food chains and webs",q:"What are prey?",a:"Animals that are food for another animal"},
+{t:"Food chains and webs",q:"What are predators?",a:"Animals that hunt and eat other animals"},
+{t:"Food chains and webs",q:"What is the original energy source in almost all food chains?",a:"The Sun"},
+{t:"Food chains and webs",q:"What is a producer?",a:"The first organism in a food chain, usually a plant, which makes its own food"},
+{t:"Food chains and webs",q:"What is a herbivore?",a:"An animal that only eats plants"},
+{t:"Food chains and webs",q:"What is a carnivore?",a:"An animal that eats other animals"},
+{t:"Food chains and webs",q:"What is an omnivore?",a:"An animal that eats both plants and other animals"},
+{t:"Food chains and webs",q:"What is a primary consumer?",a:"An animal that eats producers"},
+{t:"Food chains and webs",q:"What is a secondary consumer?",a:"An animal that eats primary consumers"},
+{t:"Food chains and webs",q:"What is a tertiary consumer?",a:"An animal that eats secondary consumers"},
+{t:"Food chains and webs",q:"What is a trophic level?",a:"A stage or level in a food chain or ecosystem"},
+{t:"Food chains and webs",q:"What is a food web?",a:"A diagram showing a set of linked, interconnected food chains"},
+{t:"Food chains and webs",q:"What does a food web show?",a:"The feeding relationships among a group of living things"},
+{t:"Disruption",q:"What is interdependence in a food web?",a:"When organisms in a food web depend on each other for food, shelter or other needs"},
+{t:"Disruption",q:"What word means \u201Ca group of organisms of the same species living in the same area\u201D?",a:"Population"},
+{t:"Disruption",q:"Which type of organism comes first in a food web/food chain?",a:"A producer (plant)"},
+{t:"Disruption",q:"What 'B' word describes when chemicals build up and don't break down in an organism's body?",a:"Bioaccumulation"},
+{t:"Disruption",q:"Consumers are organisms that get their food by doing what?",a:"Eating/consuming other organisms"},
+{t:"Ecosystems",q:"What does the word \u201Cecosystem\u201D mean?",a:"All the living and non-living things in an area, and how they interact"},
+{t:"Ecosystems",q:"What is the name for the place where an organism lives?",a:"Habitat"},
+{t:"Ecosystems",q:"What is the name for all the living things in an area?",a:"Community"},
+{t:"Ecosystems",q:"What is a niche?",a:"The particular role or place an organism has within an ecosystem"},
+{t:"Ecosystems",q:"Which 'C' word describes what happens when organisms have only limited resources, like food or space?",a:"Competition"},
+]},
+
+{id:"adaptation",num:"Bio 7",subject:"bio",title:"Competition & Adaptation",cards:[
+{t:"Competition and adaptation",q:"Name four things animals compete for.",a:"Food, water, space, mates"},
+{t:"Competition and adaptation",q:"Name four things plants compete for.",a:"Light, water, space, minerals"},
+{t:"Competition and adaptation",q:"What is an adaptation?",a:"A feature that helps an organism survive and reproduce in its environment"},
+{t:"Competition and adaptation",q:"What adaptations might organisms need in an Arctic habitat?",a:"To minimise heat loss, travel on snow and be camouflaged"},
+{t:"Competition and adaptation",q:"What adaptations might organisms need in a hot, desert habitat?",a:"To minimise water loss, maximise heat loss, travel on sand and be camouflaged"},
+{t:"Competition and adaptation",q:"What is surface area to volume ratio?",a:"A comparison of an organism's outer surface area to its overall size"},
+{t:"Competition and adaptation",q:"Give six adaptations of the polar bear.",a:"Thick fur, layer of fat (blubber), small ears, small surface area to volume ratio, white fur for camouflage, large paws"},
+{t:"Competition and adaptation",q:"Give five adaptations of the camel.",a:"Fat stored in the hump, wide feet, light/beige coloured fur, large surface area to volume ratio, long eyelashes"},
+{t:"Competition and adaptation",q:"Give six adaptations of desert-growing plants.",a:"Water storage tissue, reduced number of stomata, curled leaves, deep root systems, wide root systems, thick waxy cuticle"},
+{t:"Adapting to change",q:"How do deciduous trees cope with changing seasons?",a:"They lose their leaves in autumn"},
+{t:"Adapting to change",q:"Name three ways animals cope with winter.",a:"Hibernation, migration, growing thicker fur"},
+{t:"Adapting to change",q:"Organisms that are better adapted to their environment are more likely to s…… and r……",a:"Survive and reproduce"},
+{t:"Adapting to change",q:"What does interdependence mean?",a:"Organisms depend on each other for things such as food, shelter or pollination"},
+{t:"Adapting to change",q:"Why might the number of predators in an area decrease?",a:"There is less food/fewer prey available"},
+]},
+
+{id:"variation",num:"Bio 8",subject:"bio",title:"Variation & Inheritance",cards:[
+{t:"Variation",q:"What is variation?",a:"The differences between individuals of the same species"},
+{t:"Variation",q:"What is genetic variation?",a:"Variation caused by the genes an organism inherits from its parents"},
+{t:"Variation",q:"What is environmental variation?",a:"Variation caused by an organism's surroundings or life experiences"},
+{t:"Variation",q:"Give three examples of environmental variation.",a:"Scars, piercings, tattoos"},
+{t:"Variation",q:"Give three examples of variation caused only by genes.",a:"Eye colour, blood group, genetic diseases"},
+{t:"Continuous variation",q:"Name two features that show discontinuous variation.",a:"Blood group, eye colour"},
+{t:"Continuous variation",q:"Continuous variation shows a r…… of possible values.",a:"Range"},
+{t:"Continuous variation",q:"Which type of graph is used to show discontinuous variation?",a:"Bar chart"},
+{t:"Continuous variation",q:"Which type of graph is used to show continuous variation?",a:"Histogram/line graph"},
+{t:"Continuous variation",q:"Features which are affected by both genes and the environment usually show which type of variation?",a:"Continuous"},
+{t:"Inheritance",q:"How many chromosomes do humans typically have?",a:"46 (23 pairs)"},
+{t:"Inheritance",q:"What is the name of the chemical in cells that carries the instructions for an organism?",a:"DNA"},
+{t:"Inheritance",q:"Why do gametes (sex cells like egg and sperm) contain only half the usual number of chromosomes?",a:"So that when they join during fertilisation, the correct total number of chromosomes is restored"},
+{t:"Inheritance",q:"A gene is a section of DNA that provides the instructions for a cha……",a:"Characteristic"},
+{t:"Inheritance",q:"In which decade was the structure of DNA discovered?",a:"The 1950s"},
+]},
+
+{id:"evolution",num:"Bio 9",subject:"bio",title:"Natural Selection & Extinction",cards:[
+{t:"Natural selection",q:"What is a genetic mutation?",a:"A random change in the DNA of an organism"},
+{t:"Natural selection",q:"What is natural selection?",a:"The process by which organisms best suited to their environment are more likely to survive and reproduce"},
+{t:"Natural selection",q:"How does natural selection lead to evolution?",a:"Advantageous adaptations are passed on to offspring, gradually becoming more common in a population over time"},
+{t:"Natural selection",q:"What 'F' is the name for the remains or traces of organisms that lived a long time ago?",a:"Fossil"},
+{t:"Natural selection",q:"Why were dark-coloured peppered moths more likely to survive in polluted areas?",a:"They were camouflaged against soot-covered trees"},
+{t:"Extinction",q:"What does \u201Cextinct\u201D mean?",a:"No members of a species are left alive"},
+{t:"Extinction",q:"Give four reasons for extinction.",a:"Environmental change, habitat destruction, new disease, new predators/competition"},
+{t:"Extinction",q:"What does \u201Cbiodiversity\u201D mean?",a:"The range of different species living in an area"},
+{t:"Extinction",q:"Which 'E' word describes when only a few organisms of a species are left?",a:"Endangered"},
+{t:"Extinction",q:"Name four ways to help preserve plant species.",a:"Seed banks, tissue banks, cryobanks, pollen banks"},
+]},
+
+/* ── CHEMISTRY ── */
+{id:"metalsnonmetals",num:"Chem 1",subject:"chem",title:"Metals, Non-metals & the Periodic Table",cards:[
+{t:"Metals and non-metals",q:"Do metals typically have a high or low melting point?",a:"High"},
+{t:"Metals and non-metals",q:"Do non-metals typically conduct electricity?",a:"No"},
+{t:"Metals and non-metals",q:"Metals are typically malleable. What does that mean?",a:"They can be hammered into shape"},
+{t:"Metals and non-metals",q:"Metals are typically ductile. What does that mean?",a:"They can be drawn/pulled into thin wires"},
+{t:"Metals and non-metals",q:"Metals are typically sonorous. What does that mean?",a:"They make a ringing sound when hit"},
+{t:"Metals and non-metals",q:"Non-metals are poor conductors of heat. What word, beginning with 'I', describes this property?",a:"Insulator"},
+{t:"Groups and periods",q:"Does a period go across or down the periodic table?",a:"Across"},
+{t:"Groups and periods",q:"Do groups go across or down the periodic table?",a:"Down"},
+{t:"Groups and periods",q:"Boiling point is the temperature at which a substance changes from what into what?",a:"Liquid into gas"},
+{t:"Groups and periods",q:"Melting point is the temperature at which a substance changes from what into what?",a:"Solid into liquid"},
+{t:"Groups and periods",q:"Density is how much mass a substance has for a particular volume. What is the unit for mass?",a:"g or kg"},
+{t:"Group 1",q:"What is the chemical symbol for lithium?",a:"Li"},
+{t:"Group 1",q:"What is the chemical symbol for sodium?",a:"Na"},
+{t:"Group 1",q:"What is the chemical symbol for potassium?",a:"K"},
+{t:"Group 1",q:"Group 1 elements all react with water. What gas is released in this reaction?",a:"Hydrogen"},
+{t:"Group 1",q:"Group 1 elements react with water to make an alkali. Alkalis have a pH greater than what value?",a:"7"},
+{t:"Group 7",q:"What is the common name for the Group 7 elements?",a:"Halogens"},
+{t:"Group 7",q:"What is the chemical symbol for chlorine?",a:"Cl"},
+{t:"Group 7",q:"What is the chemical symbol for bromine?",a:"Br"},
+{t:"Group 7",q:"What is the chemical symbol for iodine?",a:"I"},
+{t:"Group 7",q:"What happens to the reactivity of Group 7 elements as you go down the group?",a:"It decreases"},
+{t:"Group 7",q:"What is the state and colour of chlorine at room temperature?",a:"A green/yellow gas"},
+{t:"Group 0",q:"What is the common name for the Group 0 elements?",a:"Noble gases"},
+{t:"Group 0",q:"What is the chemical symbol for helium?",a:"He"},
+{t:"Group 0",q:"What is the chemical symbol for neon?",a:"Ne"},
+{t:"Group 0",q:"What is the chemical symbol for argon?",a:"Ar"},
+{t:"Group 0",q:"Why are Group 0 elements unreactive?",a:"They have a full outer shell of electrons"},
+{t:"Group 0",q:"Give one use of a noble gas.",a:"Helium is used in balloons (or argon in light bulbs)"},
+]},
+
+{id:"mixtures",num:"Chem 2",subject:"chem",title:"Mixtures & Separating Techniques",cards:[
+{t:"Mixtures",q:"What is a mixture?",a:"Two or more substances mixed together but not chemically combined"},
+{t:"Mixtures",q:"Give an example of a mixture.",a:"Air, salt water, or a mixture of sand and salt"},
+{t:"Mixtures",q:"What is the difference between a compound and a mixture in terms of separation?",a:"Mixtures can be separated by physical means, but compounds cannot"},
+{t:"Mixtures",q:"What is a pure substance?",a:"A single element or compound, not mixed with anything else"},
+{t:"Mixtures",q:"Can the substances in a mixture be separated without a chemical reaction?",a:"Yes, using physical methods such as filtration, evaporation or distillation"},
+{t:"Solutions",q:"What is a solvent?",a:"A liquid that dissolves a solute"},
+{t:"Solutions",q:"Give two examples of solvents.",a:"Water and nail varnish remover"},
+{t:"Solutions",q:"What is a solution?",a:"A mixture formed when a solute dissolves completely in a solvent"},
+{t:"Solutions",q:"Name the most common solvent.",a:"Water"},
+{t:"Solutions",q:"Why is water sometimes called the \u201Cuniversal solvent\u201D?",a:"Because it can dissolve more substances than almost any other liquid"},
+{t:"Solubility",q:"What is a solute?",a:"The substance that is dissolved by a solvent"},
+{t:"Solubility",q:"Give three examples of solutes.",a:"Sugar, salt, coffee granules"},
+{t:"Solubility",q:"What does \u201Cdissolve\u201D mean?",a:"When particles of a solute separate and spread evenly through a solvent"},
+{t:"Solubility",q:"What does \u201Csolubility\u201D mean?",a:"How easily a substance dissolves"},
+{t:"Solubility",q:"What does \u201Csoluble substance\u201D mean?",a:"A substance that will dissolve in a solvent"},
+{t:"Solubility",q:"What three things affect solubility?",a:"Temperature, the solute used, the solvent used"},
+{t:"Solubility",q:"What does \u201Cinsoluble substance\u201D mean?",a:"A substance that will not dissolve in a particular solvent"},
+{t:"Solubility",q:"What is a saturated solution?",a:"A solution in which no more solute can dissolve"},
+{t:"Solubility",q:"How can you tell if a solution is saturated?",a:"Any more solute added will settle at the bottom of the container"},
+{t:"Solubility",q:"How can you dissolve more solute in a saturated solution?",a:"Add more solvent or increase the temperature"},
+{t:"Filtration",q:"What is filtration?",a:"The process of separating an insoluble solid from a liquid or solution"},
+{t:"Filtration",q:"What is a filter?",a:"A device which lets a liquid or solution pass through but not larger particles"},
+{t:"Filtration",q:"What is a filtrate?",a:"The liquid or solution that has passed through a filter"},
+{t:"Filtration",q:"What is a residue?",a:"The solid left behind at the end of filtration"},
+{t:"Filtration",q:"What three pieces of equipment are used to carry out filtration?",a:"Funnel, filter paper, conical flask (or beaker)"},
+{t:"Evaporation & distillation",q:"What is meant by evaporation?",a:"The process in which a liquid changes state and turns into a gas at its surface"},
+{t:"Evaporation & distillation",q:"What is the difference between evaporation and boiling?",a:"Boiling is when a liquid is deliberately heated until it bubbles; evaporation happens at the surface, often without heating"},
+{t:"Evaporation & distillation",q:"What is the process of distillation used for?",a:"To separate a solvent from a solute (e.g. to get pure water from a solution)"},
+{t:"Evaporation & distillation",q:"What three processes are involved in distillation?",a:"Boiling, condensation, collection"},
+{t:"Evaporation & distillation",q:"What pieces of equipment are used to carry out distillation?",a:"Round bottom flask, bung, Bunsen burner, condenser, conical flask (to collect the distillate)"},
+{t:"Evaporation & distillation",q:"In distillation, where is the solution placed?",a:"In the round bottom flask"},
+{t:"Evaporation & distillation",q:"How does a condenser work?",a:"Cold water flows around the outside of the condenser, cooling the vapour passing through it"},
+{t:"Evaporation & distillation",q:"What is the condenser used for?",a:"To cool and condense the vapour back into a liquid"},
+{t:"Evaporation & distillation",q:"What is left in the round bottom flask at the end of distillation?",a:"The solute"},
+{t:"Evaporation & distillation",q:"What is collected from the condenser at the end of distillation?",a:"The solvent"},
+{t:"Chromatography",q:"What is ink chromatography used for?",a:"Separating the different compounds (dyes) that make up an ink"},
+{t:"Chromatography",q:"What pieces of equipment are used to carry out chromatography?",a:"Chromatography paper, pencil, beaker, ruler, sample/ink, solvent"},
+{t:"Chromatography",q:"Why does ink chromatography work?",a:"Different compounds in the ink dissolve and travel through the paper at different rates"},
+{t:"Chromatography",q:"Why is the line on the chromatography paper drawn in pencil?",a:"So it does not dissolve in the solvent and get carried up the paper"},
+{t:"Chromatography",q:"Where do the spots of sample have to be placed on the chromatography paper?",a:"On the pencil line"},
+{t:"Chromatography",q:"Why must the spots of sample be placed on the line?",a:"So that they all start at the same point"},
+{t:"Chromatography",q:"How much solvent (e.g. water) needs to be in the beaker?",a:"Enough that the level stays below the pencil line"},
+{t:"Chromatography",q:"How can you tell how many compounds a mixture is made of?",a:"Count the number of spots that appear above the original sample spot"},
+{t:"Chromatography",q:"How can you tell if two mixtures contain the same compound?",a:"They will have spots that travel to the same height"},
+]},
+
+{id:"reactivity",num:"Chem 3",subject:"chem",title:"Reactions of Metals",cards:[
+{t:"Acids and metals",q:"What happens when an acid reacts with a metal?",a:"It produces a salt and hydrogen gas"},
+{t:"Acids and metals",q:"What is the general word equation for acid + metal?",a:"Acid + metal → salt + hydrogen"},
+{t:"Acids and metals",q:"How can you test for hydrogen gas?",a:"Hold a lit splint near the gas — it makes a \u201Csqueaky pop\u201D"},
+{t:"Acids and metals",q:"Give an example of a reaction between an acid and a metal.",a:"Magnesium + hydrochloric acid → magnesium chloride + hydrogen"},
+{t:"Acids and metals",q:"Which metals react fastest with acids?",a:"More reactive metals (those higher in the reactivity series)"},
+{t:"Metals and oxygen",q:"What happens when a metal reacts with oxygen?",a:"It forms a metal oxide"},
+{t:"Metals and oxygen",q:"What is the general word equation for metal + oxygen?",a:"Metal + oxygen → metal oxide"},
+{t:"Metals and oxygen",q:"What type of reaction is a metal reacting with oxygen?",a:"Oxidation"},
+{t:"Metals and oxygen",q:"Give an example of a metal oxide.",a:"Magnesium oxide or iron oxide"},
+{t:"Metals and oxygen",q:"Why do some metals corrode (e.g. rust) over time?",a:"They slowly react with oxygen and water in the air to form metal oxides"},
+{t:"Metals and water",q:"What happens when a reactive metal reacts with water?",a:"It produces a metal hydroxide and hydrogen gas"},
+{t:"Metals and water",q:"What is the general word equation for metal + water?",a:"Metal + water → metal hydroxide + hydrogen"},
+{t:"Metals and water",q:"Which group of metals react vigorously with water?",a:"Group 1 metals (alkali metals)"},
+{t:"Metals and water",q:"Give an example of a metal that reacts with cold water.",a:"Sodium, potassium or lithium"},
+{t:"Metals and water",q:"What gas is produced when a metal reacts with water?",a:"Hydrogen"},
+{t:"Displacement",q:"What is a displacement reaction?",a:"When a more reactive metal takes the place of a less reactive metal in a compound"},
+{t:"Displacement",q:"What does the reactivity series show?",a:"The order of how reactive metals are, from most to least reactive"},
+{t:"Displacement",q:"What happens if you place an iron nail into copper sulfate solution?",a:"The iron displaces the copper, forming iron sulfate and copper metal"},
+{t:"Displacement",q:"Why can a more reactive metal displace a less reactive one from a compound?",a:"Because it reacts more readily, taking the place of the less reactive metal"},
+{t:"Displacement",q:"Give an example of a very unreactive metal that is unlikely to be displaced.",a:"Gold or platinum"},
+{t:"Extracting metals",q:"What is an ore?",a:"A rock that contains enough metal (or metal compound) to be worth extracting"},
+{t:"Extracting metals",q:"What is reduction?",a:"The removal of oxygen from a compound"},
+{t:"Extracting metals",q:"How are very unreactive metals, such as gold, found in the Earth?",a:"As the pure metal, uncombined with other elements"},
+{t:"Extracting metals",q:"How are metals less reactive than carbon extracted from their ores?",a:"By heating with carbon (reduction)"},
+{t:"Extracting metals",q:"How are very reactive metals, such as aluminium, extracted from their ores?",a:"By electrolysis"},
+]},
+
+{id:"materials",num:"Chem 4",subject:"chem",title:"Materials",cards:[
+{t:"Ceramics",q:"What is a ceramic?",a:"A hard, non-metallic material made by shaping and then heating materials such as clay"},
+{t:"Ceramics",q:"Give an example of a ceramic material.",a:"Pottery, brick, glass or china"},
+{t:"Ceramics",q:"Give one useful property of ceramics.",a:"Hard, and resistant to heat and chemicals"},
+{t:"Ceramics",q:"Give one disadvantage of ceramics.",a:"Brittle — they can crack or shatter if dropped"},
+{t:"Ceramics",q:"Why are ceramics often used as electrical insulators?",a:"They do not conduct electricity"},
+{t:"Polymers",q:"What is a polymer?",a:"A large molecule made of many repeating smaller units (monomers) joined together"},
+{t:"Polymers",q:"What is a monomer?",a:"A small molecule that joins with others to form a polymer"},
+{t:"Polymers",q:"Give an example of a natural polymer.",a:"Starch, cellulose or protein"},
+{t:"Polymers",q:"Give an example of a synthetic (man-made) polymer.",a:"Polythene, PVC or nylon"},
+{t:"Polymers",q:"Give one useful property of plastics.",a:"Lightweight, durable, and easy to mould into shapes"},
+{t:"Composites",q:"What is a composite material?",a:"A material made by combining two or more different materials"},
+{t:"Composites",q:"Give an example of a composite material.",a:"Concrete, fibreglass or plywood"},
+{t:"Composites",q:"What is concrete made from?",a:"Cement, sand and gravel (aggregate) mixed with water"},
+{t:"Composites",q:"Why are composite materials used?",a:"They combine the useful properties of each material that makes them up"},
+{t:"Composites",q:"Give an example of a natural composite material.",a:"Wood or bone"},
+]},
+
+{id:"earthrocks",num:"Chem 5",subject:"chem",title:"The Earth & Rocks",cards:[
+{t:"Earth & atmosphere",q:"What is the Earth's atmosphere?",a:"The mixture of gases that surrounds the Earth"},
+{t:"Earth & atmosphere",q:"Which gas makes up about 78% of the atmosphere?",a:"Nitrogen"},
+{t:"Earth & atmosphere",q:"Which gas makes up about 21% of the atmosphere?",a:"Oxygen"},
+{t:"Earth & atmosphere",q:"Name the layers of the Earth, from the centre outwards.",a:"Core, mantle, crust"},
+{t:"Earth & atmosphere",q:"What is the crust?",a:"The thin, rocky outer layer of the Earth"},
+{t:"Sedimentary rocks",q:"How are sedimentary rocks formed?",a:"Layers of sediment are deposited, compacted and cemented together over a long time"},
+{t:"Sedimentary rocks",q:"Give an example of a sedimentary rock.",a:"Sandstone, limestone or chalk"},
+{t:"Sedimentary rocks",q:"What process squashes layers of sediment together?",a:"Compaction"},
+{t:"Sedimentary rocks",q:"Why do sedimentary rocks often contain fossils?",a:"The remains of organisms get buried within the layers of sediment as they form"},
+{t:"Sedimentary rocks",q:"What is sediment?",a:"Small pieces of rock, minerals or organic material that settle out of water or air"},
+{t:"Igneous & metamorphic",q:"How are igneous rocks formed?",a:"Molten rock (magma or lava) cools and solidifies"},
+{t:"Igneous & metamorphic",q:"Give an example of an igneous rock.",a:"Granite or basalt"},
+{t:"Igneous & metamorphic",q:"What is the difference between magma and lava?",a:"Magma is molten rock underground; lava is molten rock that has erupted onto the surface"},
+{t:"Igneous & metamorphic",q:"How are metamorphic rocks formed?",a:"Existing rocks are changed by heat and pressure"},
+{t:"Igneous & metamorphic",q:"Give an example of a metamorphic rock.",a:"Marble or slate"},
+{t:"The rock cycle",q:"What is the rock cycle?",a:"The continuous process by which rocks are broken down, transported, deposited and reformed over millions of years"},
+{t:"The rock cycle",q:"What is weathering?",a:"The breakdown of rocks caused by wind, rain, ice or chemicals"},
+{t:"The rock cycle",q:"What is erosion?",a:"The wearing away and removal of rock by wind, water or ice"},
+{t:"The rock cycle",q:"What happens to weathered rock fragments?",a:"They are transported and deposited as sediment"},
+{t:"The rock cycle",q:"How can sedimentary rock eventually become igneous rock?",a:"It can be buried deep underground, melted, and then cool and solidify"},
+]},
+
+{id:"environment",num:"Chem 6",subject:"chem",title:"Carbon Cycle, Climate & Recycling",cards:[
+{t:"The carbon cycle",q:"What is the carbon cycle?",a:"The continuous movement of carbon through the air, living things, oceans and rocks"},
+{t:"The carbon cycle",q:"How do plants remove carbon dioxide from the air?",a:"Through photosynthesis"},
+{t:"The carbon cycle",q:"How is carbon dioxide returned to the air by living things?",a:"Through respiration"},
+{t:"The carbon cycle",q:"How does burning fossil fuels affect the carbon cycle?",a:"It releases extra carbon dioxide into the atmosphere"},
+{t:"The carbon cycle",q:"How do decomposers affect the carbon cycle?",a:"They break down dead organisms, releasing carbon dioxide back into the air"},
+{t:"Climate change",q:"What is climate change?",a:"A long-term change in the Earth's weather patterns and average temperatures"},
+{t:"Climate change",q:"What is the greenhouse effect?",a:"Gases in the atmosphere trap heat from the Sun, keeping the Earth warm"},
+{t:"Climate change",q:"Name a greenhouse gas.",a:"Carbon dioxide or methane"},
+{t:"Climate change",q:"Which human activity is increasing the amount of greenhouse gases in the atmosphere?",a:"Burning fossil fuels"},
+{t:"Climate change",q:"Give one effect of climate change.",a:"Rising sea levels, melting ice caps, or more extreme weather"},
+{t:"Recycling",q:"What does recycling mean?",a:"Processing used materials so they can be used again"},
+{t:"Recycling",q:"Give two materials that can be recycled.",a:"Paper, glass, metal or plastic"},
+{t:"Recycling",q:"Give one advantage of recycling.",a:"It saves raw materials and energy, and reduces waste"},
+{t:"Recycling",q:"Why is recycling metals particularly useful?",a:"Extracting new metal from ore uses a lot of energy, so recycling saves energy and resources"},
+{t:"Recycling",q:"Give one way you can help with recycling at school or home.",a:"Sort waste into the correct recycling bins"},
+]},
+
+/* ── PHYSICS ── */
+{id:"energystores",num:"Phys 1",subject:"phys",title:"Energy Stores & Transfers",cards:[
+{t:"Energy adds up",q:"What is the unit and unit symbol for energy?",a:"Joule, J"},
+{t:"Energy adds up",q:"How is energy described in physics?",a:"In terms of stores and transfers"},
+{t:"Energy adds up",q:"What is an energy store?",a:"How energy is held by an object, ready to be transferred"},
+{t:"Energy adds up",q:"What is an energy transfer?",a:"How energy moves from one object (or store) to another"},
+{t:"Energy adds up",q:"What are the eight energy stores?",a:"Thermal, kinetic, gravitational, chemical, elastic, electrostatic, magnetic, nuclear"},
+{t:"Energy adds up",q:"Name four ways energy can be transferred.",a:"Mechanical working, radiating (heating by radiation), heating, electrical working"},
+{t:"Energy adds up",q:"What is the thermal energy store?",a:"Energy stored due to the temperature of an object"},
+{t:"Energy adds up",q:"What is the kinetic energy store?",a:"Energy stored due to an object's movement"},
+{t:"Energy adds up",q:"What is the gravitational energy store?",a:"Energy stored due to an object's position/height above the ground"},
+{t:"Energy adds up",q:"What is the chemical energy store?",a:"Energy stored in chemical substances, released during reactions"},
+{t:"Energy adds up",q:"What is the elastic energy store?",a:"Energy stored when an object is stretched or compressed"},
+{t:"Energy adds up",q:"How is energy transferred by mechanical working?",a:"By objects being moved against a force"},
+{t:"Energy adds up",q:"What 'd' word describes energy being transferred to the thermal store of the surroundings?",a:"Dissipated"},
+{t:"Energy and temperature",q:"What is temperature a measure of?",a:"The average energy of the particles in a substance"},
+{t:"Energy and temperature",q:"What is the main difference between a solid, a liquid and a gas?",a:"The amount of energy the particles have, and how they are arranged/move"},
+{t:"Energy and temperature",q:"What unit is used to measure temperature?",a:"°C or K"},
+{t:"Energy and temperature",q:"What device is used to measure temperature?",a:"Thermometer"},
+{t:"Energy and temperature",q:"What 'e' word describes two objects that have reached the same temperature?",a:"Equilibrium"},
+]},
+
+{id:"energytransfer",num:"Phys 2",subject:"phys",title:"Conduction, Convection & Radiation",cards:[
+{t:"Particles",q:"Metal is a good conductor of energy because it transfers energy through it q……",a:"Quickly"},
+{t:"Particles",q:"Plastic is a poor conductor of energy because it transfers energy through it s……",a:"Slowly"},
+{t:"Particles",q:"What word is sometimes used to describe a material that is a poor conductor of energy?",a:"Insulator"},
+{t:"Particles",q:"What are the three ways energy can be transferred (as heat)?",a:"Conduction, convection, radiation"},
+{t:"Particles",q:"Which is the better conductor of heat: a solid, a liquid or a gas?",a:"Solid"},
+{t:"Particles",q:"Which type of energy transfer occurs particularly in liquids and gases?",a:"Convection"},
+{t:"Particles",q:"Sound is transferred through a material by which of the three energy transfer types?",a:"Conduction"},
+{t:"Radiation",q:"What do some people call infrared radiation?",a:"Thermal radiation, or heat"},
+{t:"Radiation",q:"Radiation doesn't need p…… to transfer energy from one place to another.",a:"Particles"},
+{t:"Radiation",q:"Which 'e' word means to give out radiation?",a:"Emit"},
+{t:"Radiation",q:"What three things can happen to infrared radiation that hits a surface?",a:"It can be transmitted, absorbed, or reflected"},
+{t:"Radiation",q:"What happens to most infrared radiation when it strikes your skin?",a:"It is absorbed"},
+{t:"Radiation",q:"Which colours are best at absorbing infrared radiation?",a:"Dark colours"},
+]},
+
+{id:"energyresources",num:"Phys 3",subject:"phys",title:"Energy Resources & Power",cards:[
+{t:"Energy resources",q:"What are fossil fuels used for in a power station?",a:"To heat water"},
+{t:"Energy resources",q:"Which energy stores are involved when fossil fuels heat water?",a:"Chemical store of the fossil fuel → thermal store of the water"},
+{t:"Energy resources",q:"When fossil fuels are burned, how is energy transferred to the water?",a:"By heating"},
+{t:"Energy resources",q:"Give an advantage of fossil fuels.",a:"Readily available and reliable"},
+{t:"Energy resources",q:"Give a disadvantage of fossil fuels.",a:"Non-renewable, and releases carbon dioxide"},
+{t:"Energy resources",q:"What happens to water in a power station when it boils?",a:"It turns to steam, which pushes a turbine"},
+{t:"Energy resources",q:"Which energy stores are involved when boiling water turns to steam?",a:"Thermal store of the water → kinetic store of the steam"},
+{t:"Energy resources",q:"Which energy stores are involved when steam turns a turbine?",a:"Kinetic store of the steam → kinetic store of the turbine"},
+{t:"Energy resources",q:"In a power station, how is energy transferred from the steam to the turbine?",a:"By mechanical working"},
+{t:"Energy resources",q:"What is a turbine?",a:"A machine that rotates when pushed by a moving liquid or gas"},
+{t:"Energy resources",q:"What does the turbine in a power station do?",a:"Rotates and turns an electricity generator"},
+{t:"Energy resources",q:"Which energy stores are involved when a spinning turbine turns a generator?",a:"Kinetic store of the turbine → kinetic store of the generator"},
+{t:"Energy resources",q:"How is energy transferred from the turbine to the generator?",a:"By mechanical working"},
+{t:"Energy resources",q:"Where is energy transported to from power stations?",a:"The National Grid"},
+{t:"Energy resources",q:"What is the National Grid?",a:"The system responsible for transmitting electricity around the UK"},
+{t:"Energy resources",q:"Which energy stores are involved when a spinning generator generates electricity?",a:"Kinetic store of the generator → electrical energy transferred to the National Grid"},
+{t:"Energy resources",q:"How is energy transferred from the generator to the National Grid?",a:"By electrical working"},
+{t:"Energy resources",q:"What is a renewable energy source?",a:"An energy source that will not run out"},
+{t:"Energy resources",q:"What is wind energy?",a:"Electricity generated by using wind to turn a turbine"},
+{t:"Energy resources",q:"Which energy stores are involved in generating electricity from wind?",a:"Kinetic store of the wind → kinetic store of the turbine"},
+{t:"Energy resources",q:"How is energy transferred from the wind to the turbine?",a:"By mechanical working"},
+{t:"Energy resources",q:"Give an advantage of wind energy.",a:"Renewable, cheap to run once installed, produces no carbon dioxide"},
+{t:"Energy resources",q:"Give a disadvantage of wind energy.",a:"Unreliable (too much or too little wind), expensive to build/install, can look unsightly"},
+{t:"Energy resources",q:"What is hydroelectric energy?",a:"Electricity generated using falling water to turn a turbine"},
+{t:"Energy resources",q:"Which energy stores are involved when water falls from a high reservoir?",a:"Gravitational store of the water → kinetic store of the water"},
+{t:"Energy resources",q:"Which energy stores are involved in generating electricity from falling water?",a:"Kinetic store of the water → kinetic store of the turbine"},
+{t:"Energy resources",q:"How is energy transferred from the falling water to the turbine?",a:"By mechanical working"},
+{t:"Energy resources",q:"Give an advantage of hydroelectric energy.",a:"Renewable, cheap to run once installed, produces no carbon dioxide, creates water reserves"},
+{t:"Energy resources",q:"Give a disadvantage of hydroelectric energy.",a:"Expensive to build, can cause flooding of surrounding areas"},
+{t:"Energy and power",q:"What unit is power measured in?",a:"Watts"},
+{t:"Energy and power",q:"The power rating of a device tells you how much energy is transferred per s……",a:"Second"},
+{t:"Energy and power",q:"What is the equation for power?",a:"Power (W) = energy (J) ÷ time (s)"},
+{t:"Energy and power",q:"What does kWh stand for?",a:"Kilowatt-hour"},
+{t:"Energy and power",q:"Why does a device with a high power rating cost more to run?",a:"It transfers more e…… p…… s……"},
+]},
+
+{id:"forces",num:"Phys 4",subject:"phys",title:"Forces, Machines & Motion",cards:[
+{t:"Work, energy and machines",q:"In science, \u201Cwork\u201D means transferring energy by moving an object using f……",a:"Force"},
+{t:"Work, energy and machines",q:"A machine is a force m……",a:"Multiplier"},
+{t:"Work, energy and machines",q:"What type of simple machine can be used to lift or move heavy objects?",a:"Lever"},
+{t:"Work, energy and machines",q:"What type of simple machine is found on a bicycle?",a:"Gears"},
+{t:"Work, energy and machines",q:"A machine either has a large force moving a small distance, or a small force moving a …… ……",a:"Large distance"},
+{t:"Speed",q:"Speed is a measure of what?",a:"How far an object travels in a particular time"},
+{t:"Speed",q:"What does m/s mean?",a:"Metres per second"},
+{t:"Speed",q:"What does km/h mean?",a:"Kilometres per hour"},
+{t:"Speed",q:"What is the equation for calculating speed?",a:"Speed (m/s) = distance travelled (m) ÷ time taken (s)"},
+{t:"Speed",q:"Why is the average speed in a race different from the instantaneous speed at any point?",a:"Objects don't move at the same speed throughout the race"},
+{t:"Speed",q:"Which 'r' word describes how the speed of an object must be compared to another object?",a:"Relative"},
+{t:"Motion graphs",q:"If a distance-time graph has a horizontal line, what does that tell you about the object?",a:"It is not moving / stationary"},
+{t:"Motion graphs",q:"If a distance-time graph has a steadily increasing straight line, what does that tell you about the object's speed?",a:"It is moving at a steady/constant speed"},
+{t:"Motion graphs",q:"What does the slope (gradient) of a distance-time graph tell you?",a:"The speed of the object"},
+{t:"Motion graphs",q:"What 'a' word means a change of speed?",a:"Acceleration"},
+{t:"Motion graphs",q:"How is a change of speed shown on a distance-time graph?",a:"As a curved line"},
+{t:"Turning forces",q:"The turning effect of a force is called a m……",a:"Moment"},
+{t:"Turning forces",q:"Equilibrium means forces that are b……",a:"Balanced"},
+{t:"Turning forces",q:"What is found in the middle of a see-saw?",a:"A pivot/fulcrum"},
+{t:"Turning forces",q:"What is the law of moments?",a:"Clockwise moment = anticlockwise moment"},
+{t:"Turning forces",q:"What is the name for the point on an object that acts as the \u201Ccentre\u201D of its mass?",a:"Centre of gravity/centre of mass"},
+]},
+
+{id:"pressure",num:"Phys 5",subject:"phys",title:"Pressure",cards:[
+{t:"Pressure in gases",q:"What causes the gas pressure inside a balloon?",a:"Moving particles colliding with the inside of the balloon"},
+{t:"Pressure in gases",q:"Name two ways to increase the pressure of a gas.",a:"Increase the temperature, or decrease the volume"},
+{t:"Pressure in gases",q:"What happens to the speed of gas particles when the temperature decreases?",a:"They slow down"},
+{t:"Pressure in gases",q:"What 'c' word means a gas being squashed into a smaller volume?",a:"Compressed/compression"},
+{t:"Pressure in gases",q:"What term describes the pressure around you all the time, caused by the air?",a:"Atmospheric pressure"},
+{t:"Pressure in gases",q:"Why is the density of the air lower the higher up you go?",a:"There are fewer particles in a given volume"},
+{t:"Pressure in liquids",q:"In which direction(s) do liquids exert pressure?",a:"In all directions"},
+{t:"Pressure in liquids",q:"Liquid particles are very close together, so liquids are i……",a:"Incompressible"},
+{t:"Pressure in liquids",q:"What happens to pressure as you go deeper into a lake or the sea?",a:"It increases"},
+{t:"Pressure in liquids",q:"What force pushes upwards on an object in a liquid, e.g. keeping a boat afloat?",a:"Upthrust"},
+{t:"Pressure in liquids",q:"What two factors increase the pressure in a liquid?",a:"Increasing the depth, and increasing the density of the liquid"},
+{t:"Pressure on solids",q:"What is pressure?",a:"The force acting per unit area on a surface"},
+{t:"Pressure on solids",q:"What are the units and unit symbol for pressure?",a:"Pascals, Pa"},
+{t:"Pressure on solids",q:"What is the equation for calculating pressure?",a:"Pressure = force ÷ area"},
+{t:"Pressure on solids",q:"What does N/m² mean?",a:"Newtons per metre squared"},
+{t:"Pressure on solids",q:"What does N/mm² mean?",a:"Newtons per millimetre squared"},
+{t:"Pressure on solids",q:"To walk on a soft surface like snow without sinking, what should you do to the area of your shoes?",a:"Increase it"},
+]},
+
+];
+
+/* ═══════════════════════════ SUBJECT GROUPS ═══════════════════════════ */
+const bioIds=CHAPTERS.filter(c=>c.subject==='bio').map(c=>c.id);
+const chemIds=CHAPTERS.filter(c=>c.subject==='chem').map(c=>c.id);
+const physIds=CHAPTERS.filter(c=>c.subject==='phys').map(c=>c.id);
+
+/* ═══════════════════════════ STATE ═══════════════════════════ */
+let sel=new Set();
+let learned=new Set();
+let orders={};
+let dark=true;
+
+function saveL(){try{localStorage.setItem('ks3_y8_l',JSON.stringify([...learned]));}catch(e){}}
+function loadL(){try{const s=localStorage.getItem('ks3_y8_l');if(s)learned=new Set(JSON.parse(s));}catch(e){}}
+function saveTh(){try{localStorage.setItem('ks3_y8_t',dark?'d':'l');}catch(e){}}
+function loadTh(){try{const s=localStorage.getItem('ks3_y8_t');if(s){dark=s==='d';apply()}}catch(e){}}
+function apply(){document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.getElementById('theme-btn').textContent=dark?'🌙':'☀️';}
+
+function ck(chId,i){return chId+'|'+i;}
+
+function getOrder(chId){
+  if(!orders[chId])orders[chId]=CHAPTERS.find(c=>c.id===chId).cards.map((_,i)=>i);
+  return orders[chId];
+}
+function shuffleAll(){
+  CHAPTERS.forEach(ch=>{
+    const a=ch.cards.map((_,i)=>i);
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    orders[ch.id]=a;
+  });
+  renderAll();
+}
+
+function setSel(ids){sel=new Set(ids);renderAll();syncBtns();}
+function toggleCh(id){sel.has(id)?sel.delete(id):sel.add(id);renderAll();syncBtns();}
+
+function syncBtns(){
+  document.querySelector('[data-action="bio"]').classList.toggle('active',bioIds.every(id=>sel.has(id))&&chemIds.every(id=>!sel.has(id))&&physIds.every(id=>!sel.has(id)));
+  document.querySelector('[data-action="chem"]').classList.toggle('active',chemIds.every(id=>sel.has(id))&&bioIds.every(id=>!sel.has(id))&&physIds.every(id=>!sel.has(id)));
+  document.querySelector('[data-action="phys"]').classList.toggle('active',physIds.every(id=>sel.has(id))&&bioIds.every(id=>!sel.has(id))&&chemIds.every(id=>!sel.has(id)));
+  document.querySelector('[data-action="all"]').classList.toggle('active',CHAPTERS.every(c=>sel.has(c.id)));
+  document.querySelectorAll('#ch-toggles .sel-btn[data-chid]').forEach(b=>b.classList.toggle('active',sel.has(b.dataset.chid)));
+}
+
+function renderAll(){
+  const cont=document.getElementById('ch-container');
+  document.getElementById('empty-msg').style.display=sel.size?'none':'block';
+  cont.innerHTML='';
+  if(!sel.size){updateSummary();updateGP();return;}
+  CHAPTERS.filter(c=>sel.has(c.id)).forEach(ch=>cont.appendChild(buildSection(ch)));
+  updateSummary();updateGP();
+}
+
+function buildSection(ch){
+  const ord=getOrder(ch.id);
+  const tot=ch.cards.length;
+  const lrn=ord.filter(i=>learned.has(ck(ch.id,i))).length;
+  const pct=tot?lrn/tot*100:0;
+  const subjectClass=ch.subject;
+  const sec=document.createElement('div');
+  sec.className='ch-section';sec.id='sec_'+ch.id;
+  sec.innerHTML=`
+    <div class="ch-header">
+      <div class="ch-num-tag">${ch.num}</div>
+      <div class="subject-tag ${subjectClass}">${ch.subject==='bio'?'Biology':ch.subject==='chem'?'Chemistry':'Physics'}</div>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-stats"><div id="cst_${ch.id}">${lrn}/${tot} learned</div><div class="ch-prog"><div class="ch-prog-fill" id="cpf_${ch.id}" style="width:${pct}%"></div></div></div>
+    </div>
+    <div class="cards-grid" id="grid_${ch.id}"></div>`;
+  const grid=sec.querySelector('#grid_'+ch.id);
+  ord.forEach(idx=>grid.appendChild(buildCard(ch,idx)));
+  return sec;
+}
+
+function buildCard(ch,idx){
+  const c=ch.cards[idx];
+  const key=ck(ch.id,idx);
+  const isL=learned.has(key);
+  const long=(c.q.length+c.a.length)>150;
+  const wrap=document.createElement('div');
+  wrap.className='card-wrap'+(long?' tall':'')+(isL?' is-learned':'');
+  wrap.id='cw_'+ch.id+'_'+idx;
+  wrap.innerHTML=`
+    <div class="card-inner" id="ci_${ch.id}_${idx}">
+      <div class="card-face cf-front">
+        <div class="card-topic-tag">${c.t}</div>
+        <div class="card-q-text">${c.q}</div>
+        <div class="card-footer">
+          <span class="card-hint">tap to reveal →</span>
+          <button class="learned-btn${isL?' is-learned':''}" id="lb_${ch.id}_${idx}" onclick="event.stopPropagation();tL('${ch.id}',${idx})" title="${isL?'Unmark':'Mark as learned'}">${isL?'✓':'○'}</button>
+        </div>
+      </div>
+      <div class="card-face cf-back">
+        <div class="card-back-label">answer</div>
+        <div class="card-a-text">${c.a}</div>
+        <div class="card-footer">
+          <span class="card-hint">← tap to flip back</span>
+          <button class="learned-btn${isL?' is-learned':''}" onclick="event.stopPropagation();tL('${ch.id}',${idx})" title="${isL?'Unmark':'Mark as learned'}">${isL?'✓':'○'}</button>
+        </div>
+      </div>
+    </div>`;
+  wrap.addEventListener('click',()=>{document.getElementById('ci_'+ch.id+'_'+idx).classList.toggle('flipped');});
+  return wrap;
+}
+
+function tL(chId,idx){
+  const key=ck(chId,idx);
+  learned.has(key)?learned.delete(key):learned.add(key);
+  saveL();
+  const isL=learned.has(key);
+  const wrap=document.getElementById('cw_'+chId+'_'+idx);
+  if(wrap){
+    wrap.classList.toggle('is-learned',isL);
+    wrap.querySelectorAll('.learned-btn').forEach(b=>{b.classList.toggle('is-learned',isL);b.textContent=isL?'✓':'○';});
+  }
+  updateChProg(chId);updateSummary();updateGP();
+}
+
+function updateChProg(chId){
+  const ch=CHAPTERS.find(c=>c.id===chId);if(!ch)return;
+  const ord=getOrder(chId);
+  const tot=ch.cards.length;
+  const lrn=ord.filter(i=>learned.has(ck(chId,i))).length;
+  const pf=document.getElementById('cpf_'+chId);if(pf)pf.style.width=(tot?lrn/tot*100:0)+'%';
+  const st=document.getElementById('cst_'+chId);if(st)st.textContent=lrn+'/'+tot+' learned';
+}
+
+function updateSummary(){
+  let ts=0,tl=0;
+  CHAPTERS.filter(c=>sel.has(c.id)).forEach(ch=>{
+    const o=getOrder(ch.id);ts+=o.length;tl+=o.filter(i=>learned.has(ck(ch.id,i))).length;
+  });
+  document.getElementById('sum-shown').textContent=ts+' cards shown';
+  document.getElementById('sum-learned').textContent=tl+' learned';
+}
+
+function updateGP(){
+  let tot=0,lrn=0;
+  CHAPTERS.forEach(ch=>{ch.cards.forEach((_,i)=>{tot++;if(learned.has(ck(ch.id,i)))lrn++;});});
+  document.getElementById('gp-bar').style.width=(tot?lrn/tot*100:0)+'%';
+  document.getElementById('gp-text').textContent=lrn+' of '+tot+' learned (all topics)';
+}
+
+function resetVisible(){
+  CHAPTERS.filter(c=>sel.has(c.id)).forEach(ch=>ch.cards.forEach((_,i)=>learned.delete(ck(ch.id,i))));
+  saveL();renderAll();
+}
+
+function buildToggles(){
+  const w=document.getElementById('ch-toggles');
+  CHAPTERS.forEach(ch=>{
+    const b=document.createElement('button');
+    b.className='sel-btn '+ch.subject;
+    b.dataset.chid=ch.id;
+    b.textContent=ch.num;b.title=ch.title;
+    b.onclick=()=>toggleCh(ch.id);
+    w.appendChild(b);
+  });
+}
+
+/* ═══════════════════════════ EVENTS ═════════════════════════ */
+document.querySelector('[data-action="bio"]').onclick=()=>setSel(bioIds);
+document.querySelector('[data-action="chem"]').onclick=()=>setSel(chemIds);
+document.querySelector('[data-action="phys"]').onclick=()=>setSel(physIds);
+document.querySelector('[data-action="all"]').onclick=()=>setSel(CHAPTERS.map(c=>c.id));
+document.getElementById('shuffle-btn').onclick=shuffleAll;
+document.getElementById('theme-btn').onclick=()=>{dark=!dark;apply();saveTh();};
+document.getElementById('reset-btn').onclick=resetVisible;
+
+/* ═══════════════════════════ INIT ═══════════════════════════ */
+loadL();loadTh();buildToggles();updateGP();
+document.getElementById('empty-msg').style.display='block';
+</script>
+</body>
+</html>
